@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rural Health Connect</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-text">🏥 HealthMitra</div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" onclick="App.navigateTo('dashboard')">
+                    <span>📊</span> Dashboard
+                </li>
+                <li class="nav-item" onclick="App.navigateTo('registration')">
+                    <span>👤</span> New Patient
+                </li>
+                <li class="nav-item" onclick="App.navigateTo('consultation')">
+                    <span>🩺</span> Consultation
+                </li>
+                <li class="nav-item" onclick="App.navigateTo('history')">
+                    <span>📂</span> Patient History
+                </li>
+                <li class="nav-item" onclick="App.navigateTo('admin')">
+                    <span>🔐</span> Admin Panel
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Dashboard -->
+            <div id="page-dashboard" class="page active">
+                <h2 class="section-title">Overview</h2>
+                <div class="grid grid-3">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <h3 id="stat-patients">0</h3>
+                            <p>Total Patients</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-info">
+                            <h3 id="stat-visits">0</h3>
+                            <p>Visits Today</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📞</div>
+                        <div class="stat-info">
+                            <h3>5</h3>
+                            <p>Pending Reminders</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h2 class="section-title" style="margin-top: 2rem;">Recent Activity</h2>
+                <div class="card table-container">
+                    <table id="dashboard-table">
+                        <thead>
+                            <tr>
+                                <th>Ref ID</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Registration -->
+            <div id="page-registration" class="page">
+                <h2 class="section-title">New Patient Registration</h2>
+                <div class="card">
+                    <form id="form-registration">
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" name="name" required placeholder="Ex: Rajesh Kumar">
+                            </div>
+                            <div class="form-group">
+                                <label>Age</label>
+                                <input type="number" name="age" required placeholder="Ex: 45">
+                            </div>
+                            <div class="form-group">
+                                <label>Gender</label>
+                                <select name="gender">
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Mobile Number</label>
+                                <input type="tel" name="mobile" placeholder="Ex: 9876543210">
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Type</label>
+                                <select name="phoneType">
+                                    <option value="Basic">Basic Phone (Voice Call)</option>
+                                    <option value="Smartphone">Smartphone (WhatsApp)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Village / Address</label>
+                                <input type="text" name="address" required placeholder="Village Name">
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <button type="submit" class="btn btn-primary">Register Patient</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Consultation -->
+            <div id="page-consultation" class="page">
+                <h2 class="section-title">Patient Consultation</h2>
+
+                <!-- Search Box -->
+                <div class="card">
+                    <div class="form-group">
+                        <label>Search Patient (ID / Name / Mobile)</label>
+                        <div style="display: flex; gap: 1rem;">
+                            <input type="text" id="consult-search" placeholder="Type to search...">
+                            <button class="btn btn-primary" onclick="App.searchPatientForConsult()">Search</button>
+                        </div>
+                    </div>
+                    <div id="consult-patient-results"></div>
+                </div>
+
+                <!-- Consultation Form (Hidden initially) -->
+                <div id="consult-form-container" class="card" style="display: none;">
+                    <h3 style="margin-bottom: 1rem; color: var(--primary);">New Visit Entry: <span
+                            id="consult-patient-name"></span></h3>
+                    <form id="form-consultation">
+                        <input type="hidden" name="patientId" id="consult-patient-id">
+                        <input type="hidden" name="patientPhoneType" id="consult-patient-phone-type">
+
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label>Select Doctor</label>
+                                <select id="consult-doctor" name="doctorId" required>
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Location</label>
+                                <select name="location">
+                                    <option value="PHC Center">Primary Health Center (PHC)</option>
+                                    <option value="Hospital">District Hospital</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Problems / Symptoms</label>
+                            <input type="text" name="problems" placeholder="Fever, Cough, Headache...">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Diagnosis</label>
+                            <textarea name="diagnosis" rows="2" placeholder="Doctor's diagnosis..."></textarea>
+                        </div>
+
+                        <div class="card" style="background: #f8fafc; border: 1px dashed #cbd5e1;">
+                            <label>Prescription / Medicines</label>
+                            <div id="medicine-list">
+                                <!-- Dynamic Rows -->
+                            </div>
+                            <button type="button" class="btn btn-secondary" onclick="App.addMedicineRow()"
+                                style="margin-top: 5px;">+ Add Medicine</button>
+                        </div>
+
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label>Next Visit Date</label>
+                                <input type="date" name="nextVisitDate">
+                            </div>
+                        </div>
+
+                        <div style="text-align: right;">
+                            <button type="submit" class="btn btn-primary btn-large">Save & Generate Slip</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Slip View (Printable) -->
+            <div id="page-slip" class="page">
+                <div class="card print-hide"
+                    style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3>Prescription Slip Generated</h3>
+                    <button class="btn btn-primary" onclick="window.print()">🖨️ Print Slip</button>
+                </div>
+
+                <div id="slip-content" class="rx-slip"
+                    style="background: white; padding: 2rem; max-width: 21cm; margin: 0 auto; box-shadow: var(--shadow);">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- History -->
+            <div id="page-history" class="page">
+                <h2 class="section-title">Patient History</h2>
+                <div class="card">
+                    <div class="form-group">
+                        <label>Enter Patient ID to View Timeline</label>
+                        <div style="display: flex; gap: 1rem;">
+                            <input type="text" id="history-search" placeholder="Example: p1">
+                            <button class="btn btn-primary" onclick="App.loadHistory()">View History</button>
+                        </div>
+                    </div>
+                    <div id="history-timeline" style="margin-top: 2rem;"></div>
+                </div>
+            </div>
+
+            <!-- Admin -->
+            <div id="page-admin" class="page">
+                <h2 class="section-title">Admin Panel</h2>
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem;">Doctor Verification</h3>
+                    <div class="table-container">
+                        <table id="admin-doc-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Reg No</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
